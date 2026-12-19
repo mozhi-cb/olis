@@ -1,0 +1,8 @@
+[package]
+name = "olis"
+version = "0.1.0"
+description = "Pure Mozhi terminal animation effects library"
+main = "src/main.mz"
+type = "library"
+
+[dependencies]

@@ -1,0 +1,5 @@
+# Run: mz run examples/demo.mz (after installing the package)
+import olis
+
+echo(olis.hello())
+echo(olis.add(10, 20))

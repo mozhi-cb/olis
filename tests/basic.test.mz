@@ -1,0 +1,5 @@
+# Run with: mz test
+import olis
+
+assert_eq(olis.hello(), "hello from olis", "hello() works")
+assert_eq(olis.add(2, 3), 5, "add() works")
