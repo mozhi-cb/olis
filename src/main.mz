@@ -1,0 +1,19 @@
+# olis — public functions are importable by consumers.
+#
+# Install: mz i github:mozhi-cb/olis
+# Use:
+#   import olis
+#   echo(olis.hello())
+
+pub fn hello() {
+    return "hello from olis"
+}
+
+pub fn add(a, b) {
+    return a + b
+}
+
+fn internal_helper() {
+    # private: not exported
+    return "private"
+}
