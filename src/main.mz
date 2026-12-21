@@ -1,10 +1,7 @@
-# olis — public functions are importable by consumers.
-#
-# Install: mz i github:mozhi-cb/olis
-# Use:
-#   import olis
-#   echo(olis.hello())
+# OLIS — Pure Mozhi terminal protocol and layout primitives.
+# Keep this core dependency-free; applications own their event loop and I/O.
 
+# Kept for compatibility with the original mzimport starter API.
 pub fn hello() {
     return "hello from olis"
 }
@@ -13,7 +10,115 @@ pub fn add(a, b) {
     return a + b
 }
 
-fn internal_helper() {
-    # private: not exported
-    return "private"
+# ANSI terminal protocol sequences.
+pub fn cursor_to(x, y) {
+    return "\u001b[" + (y + 1) + ";" + (x + 1) + "H"
+}
+
+pub fn clear_screen() {
+    return "\u001b[2J\u001b[H"
+}
+
+pub fn hide_cursor() {
+    return "\u001b[?25l"
+}
+
+pub fn show_cursor() {
+    return "\u001b[?25h"
+}
+
+pub fn reset_style() {
+    return "\u001b[0m"
+}
+
+pub fn bold() {
+    return "\u001b[1m"
+}
+
+pub fn dim() {
+    return "\u001b[2m"
+}
+
+pub fn fg_256(index) {
+    return "\u001b[38;5;" + index + "m"
+}
+
+pub fn bg_256(index) {
+    return "\u001b[48;5;" + index + "m"
+}
+
+pub fn style_text(text, prefix) {
+    return prefix + text + reset_style()
+}
+
+# Geometry uses scalar arguments so it works with Mozhi's current value model.
+pub fn right(x, width) {
+    return x + width
+}
+
+pub fn bottom(y, height) {
+    return y + height
+}
+
+pub fn contains(x, y, width, height, point_x, point_y) {
+    if point_x < x { return false }
+    if point_y < y { return false }
+    if point_x >= x + width { return false }
+    if point_y >= y + height { return false }
+    return true
+}
+
+# Axis allocation. Inputs are expected non-negative; the result never exceeds
+# the supplied axis length.
+pub fn first_size(length, requested) {
+    if requested < 0 { return 0 }
+    if requested > length { return length }
+    return requested
+}
+
+pub fn second_size(length, requested) {
+    return length - first_size(length, requested)
+}
+
+pub fn percent_size(length, percentage) {
+    if percentage < 0 { return 0 }
+    if percentage > 100 { return length }
+    return length * percentage / 100
+}
+
+# Progress and scrolling helpers.
+pub fn gauge_percent(value, total) {
+    if total <= 0 { return 0 }
+    if value < 0 { return 0 }
+    if value >= total { return 100 }
+    return value * 100 / total
+}
+
+pub fn gauge_filled_cells(value, total, width) {
+    return width * gauge_percent(value, total) / 100
+}
+
+pub fn clamp_scroll(position, content_length, viewport_length) {
+    if position < 0 { return 0 }
+    if content_length <= viewport_length { return 0 }
+    if position > content_length - viewport_length {
+        return content_length - viewport_length
+    }
+    return position
+}
+
+# Stable textual primitives for reusable widgets.
+pub fn checkbox(checked) {
+    if checked { return "[x]" }
+    return "[ ]"
+}
+
+pub fn tab_marker(selected) {
+    if selected { return "▶ " }
+    return "  "
+}
+
+pub fn horizontal_rule(width, char) {
+    if width <= 0 { return "" }
+    return char
 }

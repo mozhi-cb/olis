@@ -1,5 +1,9 @@
 # Run: mz run examples/demo.mz (after installing the package)
 import olis
 
-echo(olis.hello())
-echo(olis.add(10, 20))
+echo("OLIS terminal primitives")
+echo(olis.cursor_to(0, 0))
+echo(olis.style_text("ready", olis.bold()))
+echo("Progress: " + olis.gauge_percent(3, 4) + "%")
+echo(olis.checkbox(true) + " Enable differential rendering")
+echo(olis.tab_marker(true) + "Overview")
