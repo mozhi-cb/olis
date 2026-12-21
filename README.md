@@ -1,55 +1,43 @@
-# olis
+# OLIS
 
-A pure Mozhi terminal animation effects library. This repository starts from the official `mz` (Pure Mozhi package) scaffold provided by [mzimport](https://github.com/mozhi-cb/mzimport). The package is intended to grow into a reusable animation and terminal-effects library implemented in Mozhi.
+OLIS is a Pure Mozhi library for terminal UI building blocks. It follows the reusable-widget, layout, buffer and rendering ideas of tui-rs/Ratatui, while keeping the runtime dependency-free and implemented in `.mz`.
 
-## Status
-
-Initial package scaffold. The current public functions are starter examples; terminal rendering and animation effects are not implemented yet.
+> **Current implementation status:** foundational scalar helpers and ANSI protocol strings only. The current checked-out Mozhi CLI is not installed in this environment, and the language/toolchain exposed by the available documentation has a limited value model. The virtual cell buffer, differential renderer, event backend, full widget set, and Unicode width engine are not yet implemented. This project does not claim terminal backend support until those are available and tested.
 
 ## Install
 
-```bash
+```sh
 mz i github:mozhi-cb/olis
 ```
 
-## Usage
+## Current API
 
 ```mozhi
 import olis
 
-echo(olis.hello())
-echo(olis.add(10, 20))
+echo(olis.cursor_to(0, 0))
+echo(olis.style_text("ready", olis.bold()))
+echo(olis.gauge_percent(3, 4))
+echo(olis.checkbox(true))
 ```
 
-## Develop
+All geometry/layout helpers use scalar arguments to avoid imposing a collection or object model on consumers. Coordinates and dimensions are zero-based. Rectangles are half-open: the origin is included and the right/bottom edge is excluded. `percent_size` uses integer percentages. `clamp_scroll` ensures the viewport remains within the content extent.
 
-```bash
+ANSI functions return strings; they do not write to stdout, enter raw mode, or mutate terminal state. Applications must reset styles and restore cursor/terminal modes on exit. Unsupported ANSI capabilities should be detected by the application and replaced with plain text.
+
+## Development
+
+```sh
 mz test
 mz run examples/demo.mz
 ```
 
-## Layout
+The tests cover the scalar APIs. Run them with the same Mozhi toolchain used by downstream consumers; no Rust or C++ runtime is used by OLIS.
 
-```text
-olis/
-├── mozhi.toml
-├── src/
-│   └── main.mz
-├── tests/
-│   └── basic.test.mz
-├── examples/
-│   └── demo.mz
-├── CHANGELOG.md
-└── README.md
-```
+## Design direction
 
-## Release
+The long-term architecture is organized around a cell buffer, retained geometry, layout constraints, composable widgets, event/state separation, and a renderer that emits only changed cells. The public API will evolve as Mozhi gains the data structures and terminal I/O primitives needed to implement those layers in Pure Mozhi. Planned widgets include Block, Paragraph, List, Table, Tabs, Gauge, Sparkline, Chart, BarChart, Canvas, Scrollbar, Input, Checkbox, Select and TextArea.
 
-1. Update the version in `mozhi.toml` and `CHANGELOG.md`.
-2. Run tests with `mz test`.
-3. Tag the release: `git tag v0.1.0 && git push origin v0.1.0`.
-4. Consumers can install a tagged release with `mz i github:mozhi-cb/olis@v0.1.0`.
+## Package template
 
-## Template source
-
-Generated from the pure Mozhi `mz` package template in [mozhi-cb/mzimport](https://github.com/mozhi-cb/mzimport).
+This package retains the `mzimport` Pure Mozhi package manifest and layout. See `mozhi.toml`, `src/`, `tests/`, and `examples/`.
